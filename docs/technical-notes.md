@@ -15,7 +15,7 @@
 | Modified libsdmcore.so | 5ea2295e411454a4cb377e19fb56a88cf74138d71c5711b6f6a8f960ce5fd11f |
 | display_port_129.xml | caf68bec61887e04761c54878276d124ad9a5b6960e383c521452b8900ac3bfd |
 
-The modified library is not included. The activator refuses mismatched hashes. The exact local reconstruction workflow has not been independently verified for publication.
+The modified library is not included. The activator refuses mismatched hashes. A [hash-gated local reconstruction tool](build.md) is published and has passed synthetic tests. A successful run using a freshly extracted genuine stock library remains pending; the installed modified library hash has been verified.
 
 ## Sanitized live validation (2026-12-02)
 
