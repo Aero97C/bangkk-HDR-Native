@@ -51,27 +51,25 @@ preflight() {
   [ -x "$R" ] &&
   services
 }
-health() {
+health() (
   services || return 1
   hash_ok /vendor/lib64/libsdmcore.so "$PATCH" || return 1
   hash_ok /vendor/etc/displayconfig/display_port_129.xml "$XML" || return 1
   [ "$(getprop persist.sys.sf.native_mode)" = 0 ] || return 1
   [ "$(getprop vendor.display.hwc_disable_hdr)" = 0 ] || return 1
   [ "$(getprop ro.surface_flinger.has_HDR_display)" = true ] || return 1
-  cfg=$(/system/bin/timeout 6 /system/bin/am get-config 2>/dev/null) || return 1
-  printf '%s
-' "$cfg" | grep -q widecg-highdr || return 1
-  sf=$(/system/bin/timeout 6 /system/bin/dumpsys SurfaceFlinger 2>/dev/null) || return 1
-  printf '%s
-' "$sf" | grep -q 'HWC Support:.*hdr10=true.*hlg=true' || return 1
-  dd=$(/system/bin/timeout 8 /system/bin/dumpsys display 2>/dev/null) || return 1
-  printf '%s
-' "$dd" | grep -q 'mLoadedFrom=/vendor/etc/displayconfig/display_port_129.xml' || return 1
-  printf '%s
-' "$dd" | grep -q 'mHdrBrightnessData=HdrBrightnessData' || return 1
-  printf '%s
-' "$dd" | grep -Eq 'hdrSdrRatio [0-9]' || return 1
-}
+  cfg=$(/system/bin/timeout 6 /system/bin/am get-config </dev/null 2>/dev/null) || return 1
+  printf '%s\n' "$cfg" | grep -q widecg-highdr || return 1
+  # Avoid passing potentially >128 KiB diagnostic output as a single argv.
+  hdir=$(mktemp -d "$STATE/health.XXXXXX") || return 1
+  trap 'rm -rf "$hdir"' EXIT
+  /system/bin/timeout 6 /system/bin/dumpsys SurfaceFlinger </dev/null > "$hdir/sf" 2>/dev/null || return 1
+  grep -q 'HWC Support:.*hdr10=true.*hlg=true' "$hdir/sf" || return 1
+  /system/bin/timeout 8 /system/bin/dumpsys display </dev/null > "$hdir/display" 2>/dev/null || return 1
+  grep -q 'mLoadedFrom=/vendor/etc/displayconfig/display_port_129.xml' "$hdir/display" || return 1
+  grep -q 'mHdrBrightnessData=HdrBrightnessData' "$hdir/display" || return 1
+  grep -Eq 'hdrSdrRatio [0-9]' "$hdir/display" || return 1
+)
 prepare_overlay() {
   rm -rf "$RAM"
   mkdir -p "$RAM" || return 1
