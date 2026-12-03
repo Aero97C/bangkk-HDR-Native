@@ -35,10 +35,11 @@ The v2.2 activator boots with the stock vendor pipeline, waits for boot and user
 - [Module metadata](module/module.prop)
 - [Display configuration](module/payload/display_port_129.xml)
 - [Technical notes and recovery](docs/technical-notes.md)
+- [Local payload generation and tests](docs/build.md)
 
 ## Limitations and safety
 
-This is an experimental source publication, **not a ready-to-install release**. The proprietary Qualcomm/Motorola library is not redistributed. A verified local payload-generation workflow is still missing. Do not install the incomplete source tree or substitute a library from another firmware.
+This is an experimental source publication, **not a ready-to-install release**. The proprietary Qualcomm/Motorola library is not redistributed. A [local payload-generation tool](docs/build.md) is provided with exact input and output SHA-256 checks; a successful run against a freshly extracted stock library remains to be independently reproduced. Do not install the incomplete source tree or substitute a library from another firmware.
 
 Root access, exact firmware and panel compatibility, a compatible kernel/root environment and a proven recovery path are required. Earlier experimental versions failed; a black screen, framework restart or bootloop remains possible. Back up first. Do not use on untested panels or firmware.
 
@@ -46,7 +47,7 @@ No calibrated luminance, color accuracy, panel lifespan or battery impact measur
 
 ## Community
 
-Contributions are welcome, especially independent panel measurements, compatibility testing, local payload generation and work on 10-bit video decoding. Keep the display layer separate from application-specific playback experiments. Please sanitize diagnostics and never post credentials, device serials or full proprietary firmware binaries.
+Contributions are welcome, especially independent panel measurements, compatibility testing, independent verification of the local payload builder and work on 10-bit video decoding. Keep the display layer separate from application-specific playback experiments. Please sanitize diagnostics and never post credentials, device serials or full proprietary firmware binaries.
 
 ## License
 
@@ -54,4 +55,4 @@ Original project software and documentation are provided under the [MIT License]
 
 ## Português
 
-Este projeto habilita a base HDR nativa do Moto G84 (bangkk). A implementação v2.2 foi validada em um aparelho, incluindo a opção nativa **Brilho HDR aprimorado**, com chave de ativação, controle de intensidade e ajuste automático de brilho em conteúdo HDR compatível, além das capacidades HDR nos modos de 60, 90 e 120 Hz. A decodificação de vídeo e o YouTube são etapas independentes. O código e a configuração são publicados sem redistribuir a biblioteca proprietária. Ainda não há um pacote pronto para instalação.
+Este projeto habilita a base HDR nativa do Moto G84 (bangkk). A implementação v2.2 foi validada em um aparelho, incluindo a opção nativa **Brilho HDR aprimorado**, com chave de ativação, controle de intensidade e ajuste automático de brilho em conteúdo HDR compatível, além das capacidades HDR nos modos de 60, 90 e 120 Hz. A decodificação de vídeo e o YouTube são etapas independentes. O código e a configuração são publicados sem redistribuir a biblioteca proprietária. Há um [gerador local com verificação SHA-256](docs/build.md), testado com dados sintéticos; a reconstrução com uma cópia original recém-extraída ainda precisa ser reproduzida. Não há pacote pronto para instalação.
