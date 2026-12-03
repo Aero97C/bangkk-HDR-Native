@@ -8,9 +8,17 @@
 | --- | --- |
 | Device | Motorola Moto G84 5G, `bangkk`, 1080 × 2400 |
 | Panel | `tm_nt37703_U8_1080x2400_655_dsc_vdo` |
-| Framework | crDroid 17.0, Android 17, API 37 |
+| Framework | crDroid 13.1, build `v13.1-20261108`, Android 17 (API 37) |
 | Vendor fingerprint | `motorola/bangkk_g/bangkk:15/V1TCS35H.88-16-8/2762f-8b2b3d:user/release-keys` |
 | Module runtime | KernelSU, `resetprop`, tmpfs and OverlayFS |
+
+These ADB queries work before installation. The reference G84 returned `13.1`, `v13.1-20261108` and `17.0`, respectively. The v2.3.0 installer checks the last property. [Official crDroid build](https://crdroid.net/bangkk/13)
+
+```sh
+adb shell getprop ro.crdroid.build.version
+adb shell getprop ro.crdroid.display.version
+adb shell getprop ro.crdroid.version
+```
 
 ## What the display reported
 

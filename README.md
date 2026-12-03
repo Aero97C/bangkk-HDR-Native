@@ -2,7 +2,9 @@
 
 [English](README.en.md) · [Baixar o módulo 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip) · [SHA-256](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip.sha256) · [Notas da versão](https://github.com/Aero97C/bangkk-HDR-Native/releases/tag/v2.3.0)
 
-O Moto G84 5G (`bangkk`) passou a oferecer **Brilho HDR aprimorado** no crDroid. Dá para ligar o recurso, ajustar sua intensidade e deixar o Android aplicá-lo quando uma foto ou um vídeo compatível aparece na tela. O projeto habilita a base de exibição do sistema. Um dos testes também reproduziu **YouTube em 480p60 HDR pelo Chrome**.
+No Motorola Moto G84 5G (`bangkk`), este módulo KernelSU habilita **Brilho HDR aprimorado** no crDroid 13.1 com Android 17. Dá para ligar o recurso, ajustar sua intensidade e deixar o Android aplicá-lo quando uma foto ou um vídeo compatível aparece na tela. O projeto habilita a base de exibição do sistema. Um dos testes também reproduziu **YouTube em 480p60 HDR pelo Chrome**.
+
+**Tem outro Moto G84?** Estamos procurando uma confirmação em outro aparelho. Você pode contribuir só conferindo se o ajuste aparece na sua ROM e informando a build e o painel. [Participar do teste da comunidade](https://github.com/Aero97C/bangkk-HDR-Native/issues/1)
 
 <p align="center"><img src="docs/images/hdr-settings.jpg" width="285" alt="Tela do G84 com Brilho HDR aprimorado ligado, prévia SDR e HDR e controle de intensidade"></p>
 
@@ -21,12 +23,14 @@ O compositor declarou HDR10, HLG e HDR10+ e informou `dv=false`. A lista base do
 
 ## Compatibilidade da versão 2.3.0
 
-| Requisito | Configuração aceita pelo instalador |
+| Requisito | Ambiente do aparelho testado |
 | --- | --- |
 | Aparelho e painel | Motorola Moto G84 5G, `bangkk`, painel `tm_nt37703_U8_1080x2400_655_dsc_vdo` |
-| Android | crDroid 17.0, Android 17, API 37 |
+| Android | crDroid 13.1, build `v13.1-20261108`, Android 17 (API 37) |
 | Firmware de fornecedor | Motorola Android 15, compilação `V1TCS35H.88-16-8`. O instalador confere a identificação completa e a biblioteca por SHA-256. |
 | Ambiente | KernelSU com `resetprop` e kernel com OverlayFS. Se usou o antigo `g84_hdr_unlock`, desative-o e reinicie antes de instalar. |
+
+A v2.3.0 verifica a propriedade `ro.crdroid.version=17.0`. A versão pública da ROM aparece em `ro.crdroid.build.version=13.1`. Por isso o instalador da v2.3.0 exibe “17.0”. [Build oficial do G84](https://crdroid.net/bangkk/13)
 
 Há um único aparelho de referência. A v2.2 registrou sete ativações completas nele. Em 3/12/2026, o instalador da **v2.3.0** preparou a biblioteca em um diretório temporário no mesmo G84 e a nova verificação de saúde retornou `HEALTH PASS`. O primeiro ciclo completo de instalação e reinício da **v2.3.0** ainda está pendente.
 

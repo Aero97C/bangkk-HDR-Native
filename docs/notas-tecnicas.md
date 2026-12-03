@@ -4,7 +4,15 @@
 
 ## Aparelho de referência
 
-Moto G84 5G (`bangkk`), painel `tm_nt37703_U8_1080x2400_655_dsc_vdo`, resolução de 1080 × 2400, crDroid 17.0 sobre Android 17 (API 37), KernelSU com `resetprop`, tmpfs e OverlayFS. A identificação completa do firmware do fornecedor é `motorola/bangkk_g/bangkk:15/V1TCS35H.88-16-8/2762f-8b2b3d:user/release-keys`.
+Moto G84 5G (`bangkk`), painel `tm_nt37703_U8_1080x2400_655_dsc_vdo`, resolução de 1080 × 2400, crDroid 13.1, build `v13.1-20261108`, sobre Android 17 (API 37), KernelSU com `resetprop`, tmpfs e OverlayFS. A identificação completa do firmware do fornecedor é `motorola/bangkk_g/bangkk:15/V1TCS35H.88-16-8/2762f-8b2b3d:user/release-keys`.
+
+Para comparar outro G84, estas consultas ADB funcionam antes de instalar o módulo. No aparelho de referência retornaram `13.1`, `v13.1-20261108` e `17.0`, nessa ordem. O último valor é a propriedade conferida pelo instalador v2.3.0. [Build oficial do crDroid](https://crdroid.net/bangkk/13)
+
+```sh
+adb shell getprop ro.crdroid.build.version
+adb shell getprop ro.crdroid.display.version
+adb shell getprop ro.crdroid.version
+```
 
 ## Sinais do Android e da tela
 

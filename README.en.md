@@ -2,7 +2,9 @@
 
 [Português do Brasil](README.md) · [Download module 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip) · [SHA-256](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip.sha256) · [Release notes](https://github.com/Aero97C/bangkk-HDR-Native/releases/tag/v2.3.0)
 
-The Moto G84 5G (`bangkk`) exposes **Enhanced HDR brightness** on the tested crDroid build. Users can turn it on and adjust its intensity for compatible photos and videos. The module enables Android’s display pipeline. One playback test also ran **YouTube at 480p60 HDR in Chrome**.
+This KernelSU module enables **Enhanced HDR brightness** on the Motorola Moto G84 5G (`bangkk`) running crDroid 13.1 with Android 17. Users can turn it on and adjust its intensity for compatible photos and videos. The module enables Android’s display pipeline. One playback test also ran **YouTube at 480p60 HDR in Chrome**.
+
+**Have another Moto G84?** A second device can help confirm the result. You can contribute a baseline by checking whether Settings shows the control and reporting your ROM build and panel. [Join the community test](https://github.com/Aero97C/bangkk-HDR-Native/issues/1)
 
 <p align="center"><img src="docs/images/hdr-settings.jpg" width="285" alt="Moto G84 settings showing Enhanced HDR brightness enabled, its SDR and HDR preview and its intensity slider"></p>
 
@@ -21,12 +23,14 @@ The hardware composer reported HDR10, HLG and HDR10+ support and `dv=false`. And
 
 ## Compatibility for 2.3.0
 
-| Requirement | Accepted by the installer |
+| Requirement | Reference-device configuration |
 | --- | --- |
 | Device and panel | Motorola Moto G84 5G, `bangkk`, `tm_nt37703_U8_1080x2400_655_dsc_vdo` |
-| Android | crDroid 17.0, Android 17, API 37 |
+| Android | crDroid 13.1, build `v13.1-20261108`, Android 17 (API 37) |
 | Vendor firmware | Motorola Android 15 build `V1TCS35H.88-16-8`. The installer checks the complete fingerprint and the library digest. |
 | Root environment | KernelSU with `resetprop` and kernel OverlayFS support. Disable the old `g84_hdr_unlock` module and reboot first if you used it. |
+
+The v2.3.0 installer checks the property `ro.crdroid.version=17.0`. The ROM release is recorded separately as `ro.crdroid.build.version=13.1`. This accounts for the “17.0” label in the v2.3.0 installer. [Official G84 build](https://crdroid.net/bangkk/13)
 
 One phone has been tested. The v2.2 activator logged seven completed transactions. On December 3, 2026, the **v2.3.0** installer prepared the library in a temporary directory on the same G84 and the new health check returned `HEALTH PASS`. A complete Manager installation and reboot with **v2.3.0** is still pending.
 

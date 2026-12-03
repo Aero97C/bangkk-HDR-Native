@@ -1,0 +1,13 @@
+schemaVersion: 1
+id: g84_hdr_late
+name: Moto G84 Native HDR
+summary: Experimental native HDR display for the Motorola Moto G84 5G (bangkk). Tested on the TM NT37703 panel, crDroid 13.1 / Android 17 and Motorola vendor V1TCS35H.88-16-8.
+description: README.en.md
+license: MIT
+homepage: https://github.com/Aero97C/bangkk-HDR-Native
+support: https://github.com/Aero97C/bangkk-HDR-Native/issues
+tags: [motorola, moto-g84, bangkk, hdr, display, crdroid, kernelsu]
+compatibility:
+  androidMinApi: 37
+  androidMaxApi: 37
+  architectures: [arm64-v8a]
