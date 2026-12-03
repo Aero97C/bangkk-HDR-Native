@@ -4,17 +4,21 @@ Experimental native HDR display enablement for Motorola Moto G84 5G (bangkk).
 
 **Display activator v2.2 — validated on one device.** Tested on crDroid 17 / Android 17 with Motorola Android 15 vendor firmware V1TCS35H.88-16-8 and TM NT37703 panel.
 
-The goal is to enable the Android HDR display pipeline independently of any specific app or video decoder.
+The goal is to enable the Android HDR display pipeline independently of any specific app or video decoder, including the native Enhanced HDR brightness control in Android Settings.
 
 | Feature | Status |
 |---|---|
 | Android HDR display capability | Confirmed |
-| Automatic system HDR conversion | Confirmed |
+| Android Enhanced HDR brightness | Available and enabled; user-adjustable intensity |
 | 60 / 90 / 120 Hz | HDR capability reported in all three modes |
 | Ultra HDR photos | Previously observed working; further independent validation welcome |
 | YouTube / hardware HDR video decoding | Not established; separate research |
 
 Android reports HDR types 1, 2, 3 and 4 (Dolby Vision, HDR10, HLG, HDR10+). These are reported capabilities, not proof of playback, certification or licensing for each format.
+
+## Everyday HDR
+
+The native Android **Enhanced HDR brightness** setting (Portuguese: **Brilho HDR aprimorado**) is available on the tested device. It includes an enable/disable switch, a brightness intensity slider, and an SDR/HDR preview. Android applies the enhancement to compatible HDR images and videos, rather than converting ordinary SDR content to HDR. The availability of this setting does not establish HDR playback in any particular app.
 
 ## Implementation
 
@@ -40,4 +44,4 @@ Contributions are welcome, especially independent panel measurements, compatibil
 
 ## Português
 
-Este projeto habilita a base HDR nativa do Moto G84 (bangkk). A implementação v2.2 foi validada em um aparelho, incluindo conversão HDR automática e capacidades HDR nos modos de 60, 90 e 120 Hz. A decodificação de vídeo e o YouTube são etapas independentes. O código e a configuração são publicados sem redistribuir a biblioteca proprietária. Ainda não há um pacote pronto para instalação.
+Este projeto habilita a base HDR nativa do Moto G84 (bangkk). A implementação v2.2 foi validada em um aparelho, incluindo a opção nativa **Brilho HDR aprimorado**, com chave de ativação, controle de intensidade e ajuste automático de brilho em conteúdo HDR compatível, além das capacidades HDR nos modos de 60, 90 e 120 Hz. A decodificação de vídeo e o YouTube são etapas independentes. O código e a configuração são publicados sem redistribuir a biblioteca proprietária. Ainda não há um pacote pronto para instalação.
