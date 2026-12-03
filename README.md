@@ -1,1 +1,43 @@
-# bangkk-HDR-Native
+# bangkk HDR Native
+
+Experimental native HDR display enablement for Motorola Moto G84 5G (bangkk).
+
+**Display activator v2.2 — validated on one device.** Tested on crDroid 17 / Android 17 with Motorola Android 15 vendor firmware V1TCS35H.88-16-8 and TM NT37703 panel.
+
+The goal is to enable the Android HDR display pipeline independently of any specific app or video decoder.
+
+| Feature | Status |
+|---|---|
+| Android HDR display capability | Confirmed |
+| Automatic system HDR conversion | Confirmed |
+| 60 / 90 / 120 Hz | HDR capability reported in all three modes |
+| Ultra HDR photos | Previously observed working; further independent validation welcome |
+| YouTube / hardware HDR video decoding | Not established; separate research |
+
+Android reports HDR types 1, 2, 3 and 4 (Dolby Vision, HDR10, HLG, HDR10+). These are reported capabilities, not proof of playback, certification or licensing for each format.
+
+## Implementation
+
+The v2.2 activator boots with the stock vendor pipeline, waits for boot and user unlock, validates the panel, firmware, file hashes and services, then stages a RAM-backed vendor overlay containing a modified display library and display configuration. It reloads the display stack and checks stability for at least 45 seconds. Failed or interrupted transactions block automatic retries. The persistent native-mode property is kept at the stock value for the next boot.
+
+- [Activator](module/activate.sh)
+- [Module service](module/service.sh)
+- [Module metadata](module/module.prop)
+- [Display configuration](module/payload/display_port_129.xml)
+- [Technical notes and recovery](docs/technical-notes.md)
+
+## Limitations and safety
+
+This is an experimental source publication, **not a ready-to-install release**. The proprietary Qualcomm/Motorola library is not redistributed. A verified local payload-generation workflow is still missing. Do not install the incomplete source tree or substitute a library from another firmware.
+
+Root access, exact firmware and panel compatibility, a compatible kernel/root environment and a proven recovery path are required. Earlier experimental versions failed; a black screen, framework restart or bootloop remains possible. Back up first. Do not use on untested panels or firmware.
+
+No calibrated luminance, color accuracy, panel lifespan or battery impact measurements have been completed. HDR capability does not turn all SDR content into HDR.
+
+## Community
+
+Contributions are welcome, especially independent panel measurements, compatibility testing, local payload generation and work on 10-bit video decoding. Keep the display layer separate from application-specific playback experiments. Please sanitize diagnostics and never post credentials, device serials or full proprietary firmware binaries.
+
+## Português
+
+Este projeto habilita a base HDR nativa do Moto G84 (bangkk). A implementação v2.2 foi validada em um aparelho, incluindo conversão HDR automática e capacidades HDR nos modos de 60, 90 e 120 Hz. A decodificação de vídeo e o YouTube são etapas independentes. O código e a configuração são publicados sem redistribuir a biblioteca proprietária. Ainda não há um pacote pronto para instalação.
