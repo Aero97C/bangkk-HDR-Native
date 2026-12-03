@@ -1,0 +1,6 @@
+# Local proprietary payloads and generated artifacts
+*.so
+*.apk
+*.zip
+*.img
+__pycache__/

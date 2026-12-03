@@ -35,6 +35,12 @@ An owner-provided screenshot of Android Settings shows **Brilho HDR aprimorado**
 
 The owner previously observed Ultra HDR photo functionality. Independent image-based and calibrated testing is still welcome. The YouTube experiment identified an HDR representation at 480p, but the recorded player selection was SDR. End-to-end HDR video playback remains unverified.
 
+The original screenshot is available [here](images/hdr-settings.jpg), cropped to remove the notification and navigation bars and resized, without generative editing.
+
+### Health-check correction (2026-12-02)
+
+The original v2.2 check could fail when a diagnostic dump exceeded the Android per-argument size limit. The current revision stores large SurfaceFlinger and display diagnostics in a private temporary directory, verifies command status and searches the files directly. The corrected check returned HEALTH PASS on the running Moto G84 and was installed without restarting display services. Activation and rollback logic are unchanged. Full post-reboot regression testing of this correction is still pending.
+
 ## Recovery design
 
 The original module waits until boot and unlock, uses a temporary RAM-backed overlay instead of writing the vendor partition, and preserves the stock persistent native-mode setting for the next boot. A pending or blocked transaction disables subsequent automatic activation.

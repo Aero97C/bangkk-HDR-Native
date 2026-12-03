@@ -20,6 +20,12 @@ Android reports HDR types 1, 2, 3 and 4 (Dolby Vision, HDR10, HLG, HDR10+). Thes
 
 The native Android **Enhanced HDR brightness** setting (Portuguese: **Brilho HDR aprimorado**) is available on the tested device. It includes an enable/disable switch, a brightness intensity slider, and an SDR/HDR preview. Android applies the enhancement to compatible HDR images and videos, rather than converting ordinary SDR content to HDR. The availability of this setting does not establish HDR playback in any particular app.
 
+<p align="center">
+  <img src="docs/images/hdr-settings.jpg" width="350" alt="Original Moto G84 Settings screenshot: Enhanced HDR brightness enabled with adjustable intensity">
+</p>
+
+*Actual Android Settings screenshot from the tested device; notification and navigation bars removed, resized for documentation. The screenshot is not a measurement of physical HDR luminance.*
+
 ## Implementation
 
 The v2.2 activator boots with the stock vendor pipeline, waits for boot and user unlock, validates the panel, firmware, file hashes and services, then stages a RAM-backed vendor overlay containing a modified display library and display configuration. It reloads the display stack and checks stability for at least 45 seconds. Failed or interrupted transactions block automatic retries. The persistent native-mode property is kept at the stock value for the next boot.
@@ -41,6 +47,10 @@ No calibrated luminance, color accuracy, panel lifespan or battery impact measur
 ## Community
 
 Contributions are welcome, especially independent panel measurements, compatibility testing, local payload generation and work on 10-bit video decoding. Keep the display layer separate from application-specific playback experiments. Please sanitize diagnostics and never post credentials, device serials or full proprietary firmware binaries.
+
+## License
+
+Original project software and documentation are provided under the [MIT License](LICENSE). Proprietary vendor libraries and third-party material depicted in the screenshot are excluded. Device and product names belong to their respective owners.
 
 ## Português
 
