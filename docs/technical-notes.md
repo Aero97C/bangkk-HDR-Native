@@ -1,6 +1,6 @@
 # Display and playback evidence
 
-[Português](../README.md) · [English](../README.en.md) · [Build and hashes](build.md)
+[Português](notas-tecnicas.md) · [Project](../README.en.md) · [Build and hashes](build.md)
 
 ## Reference device
 
@@ -62,14 +62,14 @@ For the active system, run `activate.sh --check` as documented in the README. Th
 | Screen stays black | Use an already authorized root ADB connection to disable the module, or enter KernelSU safe mode to disable modules. Reboot with the HDR module disabled. Leave a live vendor overlay in place until reboot. |
 | Log or installer reports `blocked` or `pending` | The transaction requires manual review. First recover a stock boot with the module disabled. Preserve the log before attempting another installation. |
 
-With an already authorized root ADB connection, the manual disable path is:
+With an already authorized root ADB connection, run these commands to disable the module and reboot.
 
 ```sh
 adb shell "su -c 'touch /data/adb/modules/g84_hdr_late/disable'"
 adb reboot
 ```
 
-After reboot, check the visible library and the persistent native-mode value:
+After reboot, run both checks to confirm the stock library and the persistent native-mode value.
 
 ```sh
 adb shell sha256sum /vendor/lib64/libsdmcore.so

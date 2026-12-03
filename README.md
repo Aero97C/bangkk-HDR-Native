@@ -1,6 +1,6 @@
 # HDR nativo no Moto G84 5G
 
-[English](README.en.md) · [Baixar o módulo 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/raw/refs/heads/main/downloads/bangkk-hdr-native-2.3.0.zip) · [SHA-256](downloads/bangkk-hdr-native-2.3.0.zip.sha256)
+[English](README.en.md) · [Baixar o módulo 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip) · [SHA-256](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip.sha256) · [Notas da versão](https://github.com/Aero97C/bangkk-HDR-Native/releases/tag/v2.3.0)
 
 O Moto G84 5G (`bangkk`) passou a oferecer **Brilho HDR aprimorado** no crDroid. Dá para ligar o recurso, ajustar sua intensidade e deixar o Android aplicá-lo quando uma foto ou um vídeo compatível aparece na tela. O projeto habilita a base de exibição do sistema. Um dos testes também reproduziu **YouTube em 480p60 HDR pelo Chrome**.
 
@@ -17,7 +17,7 @@ O Moto G84 5G (`bangkk`) passou a oferecer **Brilho HDR aprimorado** no crDroid.
 | YouTube no Morphe | O player recebeu faixas HDR até em 480p e selecionou a faixa 303 SDR, inclusive em tela cheia. O aplicativo oficial do YouTube continua sem validação separada. |
 | Fotos Ultra HDR | O proprietário observou o efeito em fotos compatíveis. A reprodução por outra pessoa e as medições de luminância continuam em aberto. |
 
-O compositor declarou HDR10, HLG e HDR10+ e informou `dv=false`. A lista base do Android também inclui Dolby Vision. O projeto não reivindica reprodução ou certificação Dolby Vision. [Registro técnico dos testes](docs/technical-notes.md)
+O compositor declarou HDR10, HLG e HDR10+ e informou `dv=false`. A lista base do Android também inclui Dolby Vision. O projeto não reivindica reprodução ou certificação Dolby Vision. [Registro técnico dos testes](docs/notas-tecnicas.md)
 
 ## Compatibilidade da versão 2.3.0
 
@@ -46,14 +46,14 @@ adb shell "su -c 'sh /data/adb/modules/g84_hdr_late/activate.sh --check'"
 adb shell "su -c 'tail -n 15 /data/adb/g84-hdr-v2/activation.log'"
 ```
 
-`HEALTH PASS` confirma os testes do display nesta inicialização. A linha `COMMIT HDR v2.3.0` registra que a transação concluiu e passou pela janela de estabilidade. Para vídeo, confira também a faixa em reprodução e a camada HDR do player. [Como interpretar os sinais](docs/technical-notes.md#video-and-photos)
+`HEALTH PASS` confirma os testes do display nesta inicialização. A linha `COMMIT HDR v2.3.0` registra que a transação concluiu e passou pela janela de estabilidade. Para vídeo, confira também a faixa em reprodução e a camada HDR do player. [Como interpretar os sinais](docs/notas-tecnicas.md#vídeo-e-fotos)
 
 ### Desativar ou recuperar
 
-Desative **Moto G84 Native HDR** no KernelSU e reinicie. A sobreposição em RAM desaparece no reinício. Se a tela impedir o uso do Manager, entre pelo modo de recuperação do KernelSU ou use o ADB com root já autorizado. Se encontrar `blocked` ou `pending`, preserve o log e volte ao estado original antes de tentar novamente. [Comandos de recuperação](docs/technical-notes.md#recovery)
+Desative **Moto G84 Native HDR** no KernelSU e reinicie. A sobreposição em RAM desaparece no reinício. Se a tela impedir o uso do Manager, entre pelo modo de recuperação do KernelSU ou use o ADB com root já autorizado. Se encontrar `blocked` ou `pending`, preserve o log e volte ao estado original antes de tentar novamente. [Comandos de recuperação](docs/notas-tecnicas.md#recuperação)
 
 ## Código e reprodução
 
-O guia inclui os dois hashes da biblioteca, a alteração de quatro bytes, a montagem do ZIP e os testes para quem quiser reproduzir o resultado. Relatos de outro painel, testes do player e medições com colorímetro são bem-vindos. [Guia de compilação](docs/build.md) · [Relatar um resultado](https://github.com/Aero97C/bangkk-HDR-Native/issues/new/choose)
+O guia inclui os dois hashes da biblioteca, a alteração de quatro bytes, a montagem do ZIP e os testes para quem quiser reproduzir o resultado. Relatos de outro painel, testes do player e medições com colorímetro são bem-vindos. [Guia de compilação](docs/compilacao.md) · [Relatar um resultado](https://github.com/Aero97C/bangkk-HDR-Native/issues/new/choose)
 
 O código e a documentação originais usam a licença MIT. A biblioteca proprietária e o material de terceiros na captura pertencem aos respectivos titulares. [Licença](LICENSE)

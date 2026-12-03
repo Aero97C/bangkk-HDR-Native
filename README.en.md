@@ -1,6 +1,6 @@
 # Native HDR on the Moto G84 5G
 
-[Português do Brasil](README.md) · [Download module 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/raw/refs/heads/main/downloads/bangkk-hdr-native-2.3.0.zip) · [SHA-256](downloads/bangkk-hdr-native-2.3.0.zip.sha256)
+[Português do Brasil](README.md) · [Download module 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip) · [SHA-256](https://github.com/Aero97C/bangkk-HDR-Native/releases/download/v2.3.0/bangkk-hdr-native-2.3.0.zip.sha256) · [Release notes](https://github.com/Aero97C/bangkk-HDR-Native/releases/tag/v2.3.0)
 
 The Moto G84 5G (`bangkk`) exposes **Enhanced HDR brightness** on the tested crDroid build. Users can turn it on and adjust its intensity for compatible photos and videos. The module enables Android’s display pipeline. One playback test also ran **YouTube at 480p60 HDR in Chrome**.
 

@@ -1,6 +1,6 @@
 # Building the Moto G84 HDR module
 
-[Português](../README.md) · [English](../README.en.md) · [Device evidence](technical-notes.md)
+[Português](compilacao.md) · [Project](../README.en.md) · [Device evidence](technical-notes.md)
 
 ## Reproduce the public ZIP
 
