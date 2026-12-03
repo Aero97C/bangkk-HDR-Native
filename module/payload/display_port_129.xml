@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<displayConfiguration>
+  <name>Moto G84 TM NT37703 HDR</name>
+  <highBrightnessMode enabled="false">
+    <transitionPoint>0.99</transitionPoint>
+    <minimumLux>100000</minimumLux>
+    <timing>
+      <timeWindowSecs>1</timeWindowSecs>
+      <timeMaxSecs>0</timeMaxSecs>
+      <timeMinSecs>0</timeMinSecs>
+    </timing>
+    <allowInLowPowerMode>true</allowInLowPowerMode>
+    <minimumHdrPercentOfScreen>0.01</minimumHdrPercentOfScreen>
+    <sdrHdrRatioMap>
+      <point><sdrNits>2</sdrNits><hdrRatio>4.0</hdrRatio></point>
+      <point><sdrNits>100</sdrNits><hdrRatio>4.0</hdrRatio></point>
+      <point><sdrNits>125</sdrNits><hdrRatio>4.0</hdrRatio></point>
+      <point><sdrNits>250</sdrNits><hdrRatio>2.0</hdrRatio></point>
+      <point><sdrNits>500</sdrNits><hdrRatio>1.0</hdrRatio></point>
+      <point><sdrNits>1000</sdrNits><hdrRatio>1.0</hdrRatio></point>
+    </sdrHdrRatioMap>
+  </highBrightnessMode>
+  <hdrBrightnessConfig>
+    <brightnessMap>
+      <point><first>0</first><second>1.0</second></point>
+      <point><first>120000</first><second>1.0</second></point>
+    </brightnessMap>
+    <brightnessIncreaseDebounceMillis>0</brightnessIncreaseDebounceMillis>
+    <screenBrightnessRampIncrease>1.0</screenBrightnessRampIncrease>
+    <brightnessDecreaseDebounceMillis>0</brightnessDecreaseDebounceMillis>
+    <screenBrightnessRampDecrease>1.0</screenBrightnessRampDecrease>
+    <minimumHdrPercentOfScreenForNbm>0.01</minimumHdrPercentOfScreenForNbm>
+    <minimumHdrPercentOfScreenForHbm>0.10</minimumHdrPercentOfScreenForHbm>
+    <allowInLowPowerMode>true</allowInLowPowerMode>
+    <sdrHdrRatioMap>
+      <point><first>2</first><second>4.0</second></point>
+      <point><first>100</first><second>4.0</second></point>
+      <point><first>125</first><second>4.0</second></point>
+      <point><first>250</first><second>2.0</second></point>
+      <point><first>500</first><second>1.0</second></point>
+      <point><first>1000</first><second>1.0</second></point>
+    </sdrHdrRatioMap>
+  </hdrBrightnessConfig>
+</displayConfiguration>
