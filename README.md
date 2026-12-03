@@ -1,58 +1,59 @@
-# bangkk HDR Native
+# HDR nativo no Moto G84 5G
 
-Experimental native HDR display enablement for Motorola Moto G84 5G (bangkk).
+[English](README.en.md) · [Baixar o módulo 2.3.0](https://github.com/Aero97C/bangkk-HDR-Native/raw/refs/heads/main/downloads/bangkk-hdr-native-2.3.0.zip) · [SHA-256](downloads/bangkk-hdr-native-2.3.0.zip.sha256)
 
-**Display activator v2.2 — validated on one device.** Tested on crDroid 17 / Android 17 with Motorola Android 15 vendor firmware V1TCS35H.88-16-8 and TM NT37703 panel.
+O Moto G84 5G (`bangkk`) passou a oferecer **Brilho HDR aprimorado** no crDroid. Dá para ligar o recurso, ajustar sua intensidade e deixar o Android aplicá-lo quando uma foto ou um vídeo compatível aparece na tela. O projeto habilita a base de exibição do sistema. Um dos testes também reproduziu **YouTube em 480p60 HDR pelo Chrome**.
 
-The goal is to enable the Android HDR display pipeline independently of any specific app or video decoder, including the native Enhanced HDR brightness control in Android Settings.
+<p align="center"><img src="docs/images/hdr-settings.jpg" width="285" alt="Tela do G84 com Brilho HDR aprimorado ligado, prévia SDR e HDR e controle de intensidade"></p>
 
-| Feature | Status |
-|---|---|
-| Android HDR display capability | Confirmed |
-| Android Enhanced HDR brightness | Available and enabled; user-adjustable intensity |
-| 60 / 90 / 120 Hz | HDR capability reported in all three modes |
-| Ultra HDR photos | Previously observed working; further independent validation welcome |
-| YouTube / hardware HDR video decoding | Not established; separate research |
+*Captura do aparelho de teste. A prévia ilustra o controle do Android. O brilho físico do painel precisa ser medido com instrumento.*
 
-Android reports HDR types 1, 2, 3 and 4 (Dolby Vision, HDR10, HLG, HDR10+). These are reported capabilities, not proof of playback, certification or licensing for each format.
+## O que funcionou
 
-## Everyday HDR
+| No G84 de referência | Resultado observado |
+| --- | --- |
+| Android e tela | O sistema publicou capacidades HDR em 60, 90 e 120 Hz. A opção de brilho aprimorado ficou disponível e ajustável. |
+| YouTube no Chrome | O vídeo «Costa Rica em HDR» rodou em **480p60**, VP9 de 10 bits, BT.2020/PQ. O Android detectou a camada HDR. Foram 38 quadros descartados em 7.750 (0,49%). 1080p60 HDR apareceu entre as opções e continua sem teste sustentado. |
+| YouTube no Morphe | O player recebeu faixas HDR até em 480p e selecionou a faixa 303 SDR, inclusive em tela cheia. O aplicativo oficial do YouTube continua sem validação separada. |
+| Fotos Ultra HDR | O proprietário observou o efeito em fotos compatíveis. A reprodução por outra pessoa e as medições de luminância continuam em aberto. |
 
-The native Android **Enhanced HDR brightness** setting (Portuguese: **Brilho HDR aprimorado**) is available on the tested device. It includes an enable/disable switch, a brightness intensity slider, and an SDR/HDR preview. Android applies the enhancement to compatible HDR images and videos, rather than converting ordinary SDR content to HDR. The availability of this setting does not establish HDR playback in any particular app.
+O compositor declarou HDR10, HLG e HDR10+ e informou `dv=false`. A lista base do Android também inclui Dolby Vision. O projeto não reivindica reprodução ou certificação Dolby Vision. [Registro técnico dos testes](docs/technical-notes.md)
 
-<p align="center">
-  <img src="docs/images/hdr-settings.jpg" width="350" alt="Original Moto G84 Settings screenshot: Enhanced HDR brightness enabled with adjustable intensity">
-</p>
+## Compatibilidade da versão 2.3.0
 
-*Actual Android Settings screenshot from the tested device; notification and navigation bars removed, resized for documentation. The screenshot is not a measurement of physical HDR luminance.*
+| Requisito | Configuração aceita pelo instalador |
+| --- | --- |
+| Aparelho e painel | Motorola Moto G84 5G, `bangkk`, painel `tm_nt37703_U8_1080x2400_655_dsc_vdo` |
+| Android | crDroid 17.0, Android 17, API 37 |
+| Firmware de fornecedor | Motorola Android 15, compilação `V1TCS35H.88-16-8`. O instalador confere a identificação completa e a biblioteca por SHA-256. |
+| Ambiente | KernelSU com `resetprop` e kernel com OverlayFS. Se usou o antigo `g84_hdr_unlock`, desative-o e reinicie antes de instalar. |
 
-## Implementation
+Há um único aparelho de referência. A v2.2 registrou sete ativações completas nele. Em 3/12/2026, o instalador da **v2.3.0** preparou a biblioteca em um diretório temporário no mesmo G84 e a nova verificação de saúde retornou `HEALTH PASS`. O primeiro ciclo completo de instalação e reinício da **v2.3.0** ainda está pendente.
 
-The v2.2 activator boots with the stock vendor pipeline, waits for boot and user unlock, validates the panel, firmware, file hashes and services, then stages a RAM-backed vendor overlay containing a modified display library and display configuration. It reloads the display stack and checks stability for at least 45 seconds. Failed or interrupted transactions block automatic retries. The persistent native-mode property is kept at the stock value for the next boot.
+## Instalar
 
-- [Activator](module/activate.sh)
-- [Module service](module/service.sh)
-- [Module metadata](module/module.prop)
-- [Display configuration](module/payload/display_port_129.xml)
-- [Technical notes and recovery](docs/technical-notes.md)
-- [Local payload generation and tests](docs/build.md)
+1. Confira a tabela acima e tenha um meio de recuperar o aparelho com o módulo desativado. Após o primeiro desbloqueio, o ativador reinicia os serviços gráficos e o framework. A tela pode apagar e os apps abertos podem fechar. [Recuperação pelo KernelSU](https://kernelsu.org/guide/rescue-from-bootloop.html)
+2. Baixe **bangkk-hdr-native-2.3.0.zip** pelo link no topo. Esse é o arquivo para o KernelSU. Se quiser conferir a integridade, baixe também o SHA-256 e rode `sha256sum -c bangkk-hdr-native-2.3.0.zip.sha256` na pasta dos dois arquivos.
+3. No **KernelSU Manager**, abra **Módulos → Instalar de arquivo**, selecione o ZIP e aguarde a confirmação. A biblioteca é preparada localmente a partir da cópia do próprio aparelho. O ZIP público contém somente scripts, metadados e o XML da tela.
+4. Reinicie e faça o primeiro desbloqueio. Aguarde o retorno da interface e a verificação de estabilidade. Nas Configurações, procure **Brilho HDR aprimorado**, ative a chave e ajuste a intensidade com uma foto ou um vídeo HDR.
 
-## Limitations and safety
+### Conferir o resultado
 
-This is an experimental source publication, **not a ready-to-install release**. The proprietary Qualcomm/Motorola library is not redistributed. A [local payload-generation tool](docs/build.md) is provided with exact input and output SHA-256 checks; a successful run against a freshly extracted stock library remains to be independently reproduced. Do not install the incomplete source tree or substitute a library from another firmware.
+Com ADB já autorizado, os comandos abaixo consultam o estado atual do módulo.
 
-Root access, exact firmware and panel compatibility, a compatible kernel/root environment and a proven recovery path are required. Earlier experimental versions failed; a black screen, framework restart or bootloop remains possible. Back up first. Do not use on untested panels or firmware.
+```sh
+adb shell "su -c 'sh /data/adb/modules/g84_hdr_late/activate.sh --check'"
+adb shell "su -c 'tail -n 15 /data/adb/g84-hdr-v2/activation.log'"
+```
 
-No calibrated luminance, color accuracy, panel lifespan or battery impact measurements have been completed. HDR capability does not turn all SDR content into HDR.
+`HEALTH PASS` confirma os testes do display nesta inicialização. A linha `COMMIT HDR v2.3.0` registra que a transação concluiu e passou pela janela de estabilidade. Para vídeo, confira também a faixa em reprodução e a camada HDR do player. [Como interpretar os sinais](docs/technical-notes.md#video-and-photos)
 
-## Community
+### Desativar ou recuperar
 
-Contributions are welcome, especially independent panel measurements, compatibility testing, independent verification of the local payload builder and work on 10-bit video decoding. Keep the display layer separate from application-specific playback experiments. Please sanitize diagnostics and never post credentials, device serials or full proprietary firmware binaries.
+Desative **Moto G84 Native HDR** no KernelSU e reinicie. A sobreposição em RAM desaparece no reinício. Se a tela impedir o uso do Manager, entre pelo modo de recuperação do KernelSU ou use o ADB com root já autorizado. Se encontrar `blocked` ou `pending`, preserve o log e volte ao estado original antes de tentar novamente. [Comandos de recuperação](docs/technical-notes.md#recovery)
 
-## License
+## Código e reprodução
 
-Original project software and documentation are provided under the [MIT License](LICENSE). Proprietary vendor libraries and third-party material depicted in the screenshot are excluded. Device and product names belong to their respective owners.
+O guia inclui os dois hashes da biblioteca, a alteração de quatro bytes, a montagem do ZIP e os testes para quem quiser reproduzir o resultado. Relatos de outro painel, testes do player e medições com colorímetro são bem-vindos. [Guia de compilação](docs/build.md) · [Relatar um resultado](https://github.com/Aero97C/bangkk-HDR-Native/issues/new/choose)
 
-## Português
-
-Este projeto habilita a base HDR nativa do Moto G84 (bangkk). A implementação v2.2 foi validada em um aparelho, incluindo a opção nativa **Brilho HDR aprimorado**, com chave de ativação, controle de intensidade e ajuste automático de brilho em conteúdo HDR compatível, além das capacidades HDR nos modos de 60, 90 e 120 Hz. A decodificação de vídeo e o YouTube são etapas independentes. O código e a configuração são publicados sem redistribuir a biblioteca proprietária. Há um [gerador local com verificação SHA-256](docs/build.md), testado com dados sintéticos; a reconstrução com uma cópia original recém-extraída ainda precisa ser reproduzida. Não há pacote pronto para instalação.
+O código e a documentação originais usam a licença MIT. A biblioteca proprietária e o material de terceiros na captura pertencem aos respectivos titulares. [Licença](LICENSE)

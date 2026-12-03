@@ -1,62 +1,90 @@
-# Technical notes — v2.2
+# Display and playback evidence
 
-## Tested configuration
-- Motorola Moto G84 5G, device codename bangkk
-- Panel: tm_nt37703_U8_1080x2400_655_dsc_vdo
-- crDroid 17 / Android 17
-- Vendor fingerprint: motorola/bangkk_g/bangkk:15/V1TCS35H.88-16-8/2762f-8b2b3d:user/release-keys
-- KernelSU environment with resetprop and OverlayFS
+[Português](../README.md) · [English](../README.en.md) · [Build and hashes](build.md)
 
-## Payload integrity
+## Reference device
 
-| File | SHA-256 |
-|---|---|
-| Stock libsdmcore.so | e7228ea6b5c4eccd56e7fe2102367626a6d81f89c66206a2b7a60bf372865362 |
-| Modified libsdmcore.so | 5ea2295e411454a4cb377e19fb56a88cf74138d71c5711b6f6a8f960ce5fd11f |
-| display_port_129.xml | caf68bec61887e04761c54878276d124ad9a5b6960e383c521452b8900ac3bfd |
+| Component | Value |
+| --- | --- |
+| Device | Motorola Moto G84 5G, `bangkk`, 1080 × 2400 |
+| Panel | `tm_nt37703_U8_1080x2400_655_dsc_vdo` |
+| Framework | crDroid 17.0, Android 17, API 37 |
+| Vendor fingerprint | `motorola/bangkk_g/bangkk:15/V1TCS35H.88-16-8/2762f-8b2b3d:user/release-keys` |
+| Module runtime | KernelSU, `resetprop`, tmpfs and OverlayFS |
 
-The modified library is not included. The activator refuses mismatched hashes. A [hash-gated local reconstruction tool](build.md) is published and has passed synthetic tests. A successful run using a freshly extracted genuine stock library remains pending; the installed modified library hash has been verified.
+## What the display reported
 
-## Sanitized live validation (2026-12-02)
+Read-only Android diagnostics collected on December 2–3, 2026 gave the following results.
 
-Read-only Android diagnostics reported:
+| Layer | Observation | Interpretation |
+| --- | --- | --- |
+| Android display device and base display info | `supportedHdrTypes=[1, 2, 3, 4]` at 60, 90 and 120 Hz | Android’s constants map to Dolby Vision, HDR10, HLG and HDR10+. |
+| Framework override | `mOverrideDisplayInfo` exposed `[2, 3, 4]` | The reported type list varies by framework view. |
+| Hardware composer | `wideColorGamut=true hdr10plus=true hdr10=true hlg=true dv=false` | The composer reports HDR10, HLG and HDR10+. Dolby Vision playback has no supporting result here. |
+| Active configuration | `widecg-highdr`, vendor `display_port_129.xml`, HDR brightness map loaded | The framework loaded the HDR display configuration. |
+| Native brightness UI | Switch, intensity slider and SDR/HDR preview in Settings | The user can adjust the enhancement for compatible content. |
+| Conversion mode | `HDR_CONVERSION_SYSTEM`, preferred output type `HDR_TYPE_INVALID` | The system selected the output mode. The enhanced-brightness setting has its own control. |
+| Luminance and ratio | Android reported maximum 500, maximum average 250.005 and minimum 0.01 cd/m². The XML configures an HDR/SDR ratio up to 4.0. One framework override was 3.711561. | All values come from software. Optical peak brightness, color accuracy, battery impact and panel aging have not been measured. |
 
-- HDR_CONVERSION_SYSTEM; preferred output type HDR_TYPE_INVALID (system-managed output selection). This is a separate framework diagnostic, not the Enhanced HDR brightness setting and not evidence of SDR-to-HDR conversion.
-- Supported HDR types [1, 2, 3, 4] at 60, 90 and 120 Hz.
-- Display resolution 1080 x 2400.
-- Reported maximum luminance 500, maximum average luminance 250.005, minimum luminance 0.01; these are software-reported values, not physical measurements.
-- Configured maximum HDR/SDR ratio 4.0; one framework override reported 3.711561. This is not a measured optical ratio.
-- The activation log contains six successful v2.2 transactions between November 29 and December 2, each ending with the stability and next-boot stock-safe checks.
-- Earlier versions failed, including a busy vendor overlay during attempted live rollback. This informed the deferred recovery design.
+The original Settings capture was cropped to remove the status and navigation bars and resized for the README. [Device screenshot](images/hdr-settings.jpg) · [Android HDR constants](https://developer.android.com/reference/android/view/Display.HdrCapabilities)
 
-### Native Enhanced HDR brightness setting
+## Video and photos
 
-An owner-provided screenshot of Android Settings shows **Brilho HDR aprimorado** (Enhanced HDR brightness) enabled, with the intensity slider at its maximum position and an SDR/HDR comparison preview. The UI explicitly states that this setting only affects images and videos that support HDR. This is the everyday HDR feature referred to in the project: adjustable, system-managed brightness for compatible HDR content, not automatic conversion of SDR to HDR. The screenshot establishes the presence and state of the control, not calibrated physical luminance or video decoder compatibility.
+| Test from December 2, 2026 | What was observed |
+| --- | --- |
+| YouTube web player in Chrome, “Costa Rica in HDR” | Sustained 480p60 HDR, 10-bit VP9, BT.2020 primaries and PQ transfer. Android reported an HDR layer and an HDR/SDR ratio of about 4. The player dropped 38 of 7,750 frames (0.49%). 1080p60 HDR appeared in the quality list without a sustained run at that setting. |
+| YouTube/Morphe app, including fullscreen | The player received HDR representations down to 480p and selected stream 303 in SDR. The official, unmodified Android app has no separate confirmed result in this record. |
+| Ultra HDR photos | Owner-observed on compatible images. A controlled stock/modified comparison and independent reproduction remain open. |
 
-The owner previously observed Ultra HDR photo functionality. Independent image-based and calibrated testing is still welcome. The YouTube experiment identified an HDR representation at 480p, but the recorded player selection was SDR. End-to-end HDR video playback remains unverified.
+To reproduce a video result, record the client and version, the exact video and selected quality, the active codec and bit depth, transfer function, primaries, presence of an HDR output layer, duration or frame count and drops. Each observation answers a different question. A quality menu shows the offered streams. Playback statistics and the compositor indicate what played and how Android treated the output. Whether a vendor hardware decoder accelerated the Chrome run remains unverified. [Android HDR playback](https://developer.android.com/media/grow/hdr-playback) · [YouTube HDR quality indicators](https://support.google.com/youtube/answer/7126552)
 
-The original screenshot is available [here](images/hdr-settings.jpg), cropped to remove the notification and navigation bars and resized, without generative editing.
+## Activation and validation history
 
-### Health-check correction (2026-12-02)
+1. KernelSU starts the service at boot. It waits for boot completion and the first unlock. Preflight checks the original vendor view, exact device, payload hashes and running services before touching display state.
+2. The activator stages the library and XML in tmpfs. It checks permissions, ownership, contents and the merged vendor view, then overlays `/vendor` in RAM. The vendor partition stays intact.
+3. It saves the stock persistent native-mode value (`1`), sets the runtime HDR properties and restarts the composer, SurfaceFlinger and Zygote. It checks both framework and compositor diagnostics and requires at least 45 seconds of stable service PIDs.
+4. At commit, the active boot keeps native mode `0` and the persistent value reads back as `1`. A failed or interrupted transaction blocks automatic retries. Once display reload starts, rollback is deferred to reboot.
 
-The original v2.2 check could fail when a diagnostic dump exceeded the Android per-argument size limit. The current revision stores large SurfaceFlinger and display diagnostics in a private temporary directory, verifies command status and searches the files directly. The corrected check returned HEALTH PASS on the running Moto G84 and was installed without restarting display services. Activation and rollback logic are unchanged. Full post-reboot regression testing of this correction is still pending.
+| Version and date | Evidence |
+| --- | --- |
+| v2.2, Nov 29–Dec 2 | Seven logged commits on the reference device. The last occurred Dec 2 at 22:14 São Paulo time, after the health-check correction. The corrected check reads large diagnostics from private temporary files to avoid the Android argument-size limit. |
+| v2.3.0, Dec 3 | The local Python and KernelSU shell builders reproduced the live library from the original vendor file. The packaged installer hook ran in temporary RAM on the G84, and the packaged `--check` returned `HEALTH PASS` against the live configuration. |
+| Pending for v2.3.0 | End-to-end installation through the Manager followed by activation after a reboot. Other handsets and panel revisions also need independent testing. |
 
-## Recovery design
+For the active system, run `activate.sh --check` as documented in the README. The separate `--preflight` checks prerequisites for a new transaction and expects the **stock** vendor view and an unlocked phone. It will fail on an already active overlay. Running the script without an option starts activation. [Activator source](../module/activate.sh)
 
-The original module waits until boot and unlock, uses a temporary RAM-backed overlay instead of writing the vendor partition, and preserves the stock persistent native-mode setting for the next boot. A pending or blocked transaction disables subsequent automatic activation.
+## Recovery
 
-If testing a complete matching module, have an independently verified recovery method available before enabling it. Disable the g84_hdr_late module through the root manager or its supported recovery mechanism, then reboot. Do not try to unmount the live vendor overlay after the display services have reloaded. The original experimental g84_hdr_unlock module must remain disabled. The codec experiment is not required and is not part of this repository.
+| Symptom | Action |
+| --- | --- |
+| Installer rejects target, library, XML or legacy module | Read the installer message. Compare the panel, ROM and vendor build with the reference table. If the legacy activator is present, disable it and reboot. The hashes in the build guide identify the two accepted library inputs. |
+| UI returns but the health check fails | Save the last activation-log lines. Disable `g84_hdr_late` in KernelSU and reboot to discard the overlay. |
+| Screen stays black | Use an already authorized root ADB connection to disable the module, or enter KernelSU safe mode to disable modules. Reboot with the HDR module disabled. Leave a live vendor overlay in place until reboot. |
+| Log or installer reports `blocked` or `pending` | The transaction requires manual review. First recover a stock boot with the module disabled. Preserve the log before attempting another installation. |
 
-A successful health check is not a guarantee against bootloops, panel damage or incompatibilities on other firmware. Do not install the published source tree as-is.
-
-## Reproduction evidence
-
-On a compatible test device, use read-only diagnostics such as:
+With an already authorized root ADB connection, the manual disable path is:
 
 ```sh
-adb shell dumpsys display
-adb shell dumpsys SurfaceFlinger
-adb shell am get-config
+adb shell "su -c 'touch /data/adb/modules/g84_hdr_late/disable'"
+adb reboot
 ```
 
-Look for HDR capability reporting, HDR conversion mode, the loaded display configuration, widecg-highdr, and HWC HDR10/HLG support. Compare against the stock configuration. For video playback, additionally verify actual codec, bit depth, transfer function, color primaries and dropped frames. Remove personal identifiers from logs before sharing.
+After reboot, check the visible library and the persistent native-mode value:
+
+```sh
+adb shell sha256sum /vendor/lib64/libsdmcore.so
+adb shell "su -c '/data/adb/ksu/bin/resetprop -P persist.sys.sf.native_mode'"
+```
+
+The reference stock SHA-256 begins with `e7228ea6` (full value in the build guide), and the reference persistent value is `1`. At this point the module can be uninstalled in the Manager. If the cause of a failed transaction has been resolved and you intend to retest, keep the module disabled, verify the **full** stock digest, then archive the previous state in a root shell. The activation log is a separate file and stays available.
+
+```sh
+adb shell
+su
+cd /data/adb/g84-hdr-v2
+mv state "state.before-retry.$(date +%s)"
+exit
+exit
+```
+
+Reinstall the matching module in the Manager and enable it for the next test. Keep the older `g84_hdr_unlock` disabled. Share only short, redacted log excerpts with the ROM, panel, build and test result. [KernelSU rescue guide](https://kernelsu.org/guide/rescue-from-bootloop.html)

@@ -4,3 +4,5 @@
 *.zip
 *.img
 __pycache__/
+!downloads/bangkk-hdr-native-*.zip
+/out/

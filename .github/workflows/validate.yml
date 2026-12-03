@@ -1,0 +1,64 @@
+name: Validate and package
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      new_version: ${{ steps.package.outputs.new_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - name: Verify the public ZIP and checksum independently
+        working-directory: downloads
+        run: sha256sum -c *.zip.sha256
+      - name: Identify a newly added versioned package
+        id: package
+        if: github.event_name == 'push'
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: |
+          version=$(sed -n 's/^version=//p' module/module.prop)
+          archive="downloads/bangkk-hdr-native-$version.zip"
+          if [[ "$PREVIOUS" =~ ^0+$ ]]; then
+            PREVIOUS=$(git hash-object -t tree /dev/null)
+          fi
+          if git diff --name-only --diff-filter=A "$PREVIOUS" "$GITHUB_SHA" -- "$archive" | grep -Fxq "$archive"; then
+            echo "new_version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+  prerelease:
+    needs: verify
+    if: github.event_name == 'push' && needs.verify.outputs.new_version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the tested archive and SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.new_version }}
+        run: |
+          archive="downloads/bangkk-hdr-native-$VERSION.zip"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            dir=$(mktemp -d)
+            gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir "$dir" --pattern "$(basename "$archive")*"
+            cmp "$archive" "$dir/$(basename "$archive")"
+            cmp "$archive.sha256" "$dir/$(basename "$archive").sha256"
+            exit 0
+          fi
+          gh release create "v$VERSION" "$archive" "$archive.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Moto G84 Native HDR $VERSION" --notes-file "docs/releases/$VERSION.md"

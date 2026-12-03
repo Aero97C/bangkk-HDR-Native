@@ -1,30 +1,28 @@
 #!/system/bin/sh
-# Moto G84 HDR Late Activator v2.2
+# Moto G84 HDR Late Activator
 # Safe principle: boot stock, activate only after boot+unlock, never unmount live /vendor after display stack reload.
 umask 077
-MOD=/data/adb/modules/g84_hdr_late
+MOD=$(dirname "$0") || exit 1
 BASE=/data/adb/g84-hdr-v2
 RAM=$BASE/ram
 STATE=$BASE/state
-R=/data/adb/ksu/bin/resetprop
-STOCK=e7228ea6b5c4eccd56e7fe2102367626a6d81f89c66206a2b7a60bf372865362
-PATCH=5ea2295e411454a4cb377e19fb56a88cf74138d71c5711b6f6a8f960ce5fd11f
-XML=caf68bec61887e04761c54878276d124ad9a5b6960e383c521452b8900ac3bfd
-PANEL=/sys/devices/platform/soc/5e00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/panelName
+. "$MOD/common.sh" || exit 1
 COMPOSER=vendor.qti.hardware.display.composer
 
-mkdir -p "$BASE" "$STATE" || exit 1
-chmod 0700 "$BASE" "$STATE" || exit 1
-BOOT=$(cat /proc/sys/kernel/random/boot_id) || exit 1
+case "${1:-}" in
+  ''|--check|--preflight|--worker) ;;
+  *) echo 'Usage: activate.sh [--check|--preflight]' >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || exit 2
 
 log() { echo "$(date '+%F %T') $*"; }
-hash_ok() { [ "$(sha256sum "$1" 2>/dev/null | cut -d' ' -f1)" = "$2" ]; }
-mark() { printf '%s
-' "$BOOT" > "$STATE/$1.tmp" && mv -f "$STATE/$1.tmp" "$STATE/$1" && sync; }
+mark() { printf '%s\n' "$BOOT" > "$STATE/$1.tmp" && mv -f "$STATE/$1.tmp" "$STATE/$1" && sync; }
 vendor_count() { awk '$5=="/vendor"{n++} END{print n+0}' /proc/self/mountinfo; }
 owned() {
   [ "$(vendor_count)" = 2 ] &&
-  awk -v r="$RAM/upper" '$5=="/vendor" && / - overlay / && index($0,"upperdir="r","){ok=1} END{exit !ok}' /proc/self/mountinfo
+  awk -v opt="upperdir=$RAM/upper" '$5=="/vendor" && / - overlay / {
+    n=split($NF,opts,","); for (i=1;i<=n;i++) if (opts[i]==opt) ok=1
+  } END{exit !ok}' /proc/self/mountinfo
 }
 services() {
   [ "$(getprop init.svc.$COMPOSER)" = running ] &&
@@ -41,10 +39,10 @@ stock_disk() {
 preflight() {
   [ "$(getprop sys.boot_completed)" = 1 ] &&
   [ "$(getprop sys.user.0.ce_available)" = true ] &&
-  [ "$(cat "$PANEL" 2>/dev/null)" = tm_nt37703_U8_1080x2400_655_dsc_vdo ] &&
-  [ "$(getprop ro.vendor.build.fingerprint)" = 'motorola/bangkk_g/bangkk:15/V1TCS35H.88-16-8/2762f-8b2b3d:user/release-keys' ] &&
+  supported_device &&
+  legacy_disabled &&
   [ "$(vendor_count)" = 1 ] &&
-  hash_ok /vendor/lib64/libsdmcore.so "$STOCK" &&
+  hash_ok "$VENDOR_LIB" "$STOCK" &&
   hash_ok "$MOD/payload/libsdmcore.so" "$PATCH" &&
   hash_ok "$MOD/payload/display_port_129.xml" "$XML" &&
   grep -q overlay /proc/filesystems &&
@@ -53,7 +51,7 @@ preflight() {
 }
 health() (
   services || return 1
-  hash_ok /vendor/lib64/libsdmcore.so "$PATCH" || return 1
+  hash_ok "$VENDOR_LIB" "$PATCH" || return 1
   hash_ok /vendor/etc/displayconfig/display_port_129.xml "$XML" || return 1
   [ "$(getprop persist.sys.sf.native_mode)" = 0 ] || return 1
   [ "$(getprop vendor.display.hwc_disable_hdr)" = 0 ] || return 1
@@ -71,8 +69,9 @@ health() (
   grep -Eq 'hdrSdrRatio [0-9]' "$hdir/display" || return 1
 )
 prepare_overlay() {
-  rm -rf "$RAM"
-  mkdir -p "$RAM" || return 1
+  # A stale mount or a nonempty directory needs inspection before another try.
+  if [ -e "$RAM" ]; then rmdir "$RAM" || return 1; fi
+  mkdir "$RAM" || return 1
   mount -t tmpfs -o size=16m,mode=0755 tmpfs "$RAM" || return 1
   mkdir -p "$RAM/upper/lib64" "$RAM/upper/etc/displayconfig" "$RAM/work" "$RAM/view" || return 1
   chmod 0755 "$RAM/upper" "$RAM/upper/lib64" "$RAM/upper/etc" "$RAM/upper/etc/displayconfig" "$RAM/view" || return 1
@@ -152,11 +151,10 @@ observe_stable() {
   return 1
 }
 safe_block_next_boot() {
-  log "DEFERRED FAILSAFE: current live overlay left untouched; next boot forced stock"
-  touch "$MOD/disable"
-  mark blocked
-  stock_disk || true
-  rm -f "$STATE/pending" "$STATE/active"
+  log "BLOCK AFTER RELOAD: keeping the live overlay until reboot"
+  touch "$MOD/disable" || log "Could not write module disable flag"
+  if mark blocked; then rm -f "$STATE/pending" "$STATE/active"; fi
+  stock_disk || log "Could not verify the persistent stock property"
   sync
 }
 cleanup_before_reload() {
@@ -168,11 +166,11 @@ cleanup_before_reload() {
   if awk -v p="$RAM" '$5==p{ok=1} END{exit !ok}' /proc/self/mountinfo; then
     /system/bin/timeout 5 umount "$RAM" || return 1
   fi
-  rm -rf "$RAM"
+  if [ -d "$RAM" ]; then rmdir "$RAM" || return 1; fi
 }
 activate_worker() {
   set -e
-  [ -f "$STATE/pending" ] && [ "$(cat "$STATE/pending")" = "$BOOT" ]
+  [ ! -e "$MOD/disable" ] && [ "$(cat "$STATE/pending" 2>/dev/null)" = "$BOOT" ] || exit 1
   preflight
   log "STEP prepare"
   prepare_overlay
@@ -184,6 +182,7 @@ activate_worker() {
   owned
   check_view /vendor
   log "STEP vendor overlay verified"
+  mark properties
   stock_disk
   "$R" -n persist.sys.sf.native_mode 0
   "$R" -n vendor.display.hwc_disable_hdr 0
@@ -191,18 +190,25 @@ activate_worker() {
   mark reloaded
   log "STEP reload display stack"
   reload_stack
-  log "STEP wait health up to 120s"
+  log "STEP wait for display health"
   wait_health
   log "STEP health reached"
   observe_stable
   log "STEP stable 45s"
 }
 case "${1:-}" in
-  --check) health && log "HEALTH PASS"; exit $?;;
-  --preflight) preflight && log "PREFLIGHT PASS"; exit $?;;
-  --worker) activate_worker; exit $?;;
+  --check)
+    if health; then log "HEALTH PASS"; exit 0; fi
+    log "HEALTH FAIL: active display checks did not pass"; exit 1 ;;
+  --preflight)
+    if preflight; then log "PREFLIGHT PASS"; exit 0; fi
+    log "PREFLIGHT FAIL: check target, stock vendor view, payload and services"; exit 1 ;;
 esac
+BOOT=$(cat /proc/sys/kernel/random/boot_id) && [ -n "$BOOT" ] || exit 1
+if [ "${1:-}" = --worker ]; then activate_worker; exit $?; fi
 
+mkdir -p "$BASE" "$STATE" || exit 1
+chmod 0700 "$BASE" "$STATE" || exit 1
 exec >> "$BASE/activation.log" 2>&1
 LOCKDIR="$STATE/lock.$BOOT"
 mkdir "$LOCKDIR" 2>/dev/null || exit 0
@@ -214,7 +220,7 @@ trap 'rmdir "$LOCKDIR" 2>/dev/null || true' EXIT
 if [ -e "$STATE/blocked" ] || [ -e "$STATE/pending" ]; then
   log "Previous blocked/pending transaction: refusing automatic activation"
   touch "$MOD/disable"
-  stock_disk || true
+  if supported_device; then stock_disk || true; fi
   exit 1
 fi
 
@@ -231,16 +237,15 @@ if [ "$(cat "$STATE/active" 2>/dev/null)" = "$BOOT" ]; then
 fi
 
 if ! preflight; then
-  log "PREFLIGHT FAILED: no mutation"
+  log "PREFLIGHT FAILED: leaving display and properties untouched"
   mark blocked
   touch "$MOD/disable"
-  stock_disk || true
   exit 1
 fi
 
+rm -f "$STATE/reloaded" "$STATE/properties" || exit 1
 mark pending || exit 1
-rm -f "$STATE/reloaded"
-log "BEGIN HDR v2.2 transaction"
+log "BEGIN HDR v2.3.0 transaction"
 
 if ! /system/bin/timeout -k 5 300 /system/bin/sh "$MOD/activate.sh" --worker; then
   if [ -e "$STATE/reloaded" ]; then
@@ -248,13 +253,14 @@ if ! /system/bin/timeout -k 5 300 /system/bin/sh "$MOD/activate.sh" --worker; th
   else
     log "FAIL BEFORE DISPLAY RELOAD: live rollback allowed"
     cleanup_before_reload || true
-    stock_disk || true
-    "$R" -n persist.sys.sf.native_mode 1 || true
-    "$R" -n vendor.display.hwc_disable_hdr 1 || true
-    "$R" -n ro.surface_flinger.has_HDR_display false || true
-    mark blocked
+    if [ "$(cat "$STATE/properties" 2>/dev/null)" = "$BOOT" ]; then
+      stock_disk || true
+      "$R" -n persist.sys.sf.native_mode 1 || true
+      "$R" -n vendor.display.hwc_disable_hdr 1 || true
+      "$R" -n ro.surface_flinger.has_HDR_display false || true
+    fi
+    if mark blocked; then rm -f "$STATE/pending"; fi
     touch "$MOD/disable"
-    rm -f "$STATE/pending"
     sync
   fi
   exit 1
@@ -272,7 +278,6 @@ sleep 3
 health || { safe_block_next_boot; exit 1; }
 
 mark active || { safe_block_next_boot; exit 1; }
-rm -f "$STATE/pending" "$STATE/reloaded" "$STATE/blocked"
+rm -f "$STATE/pending" "$STATE/reloaded" "$STATE/properties" "$STATE/blocked"
 sync
-log "COMMIT HDR v2.2: stable, healthy, next boot stock-safe"
-
+log "COMMIT HDR v2.3.0: stable, healthy, next boot stock-safe"
